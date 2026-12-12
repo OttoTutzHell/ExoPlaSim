@@ -2830,6 +2830,9 @@ References
             os.system("rm %s/*0174.sra"%self.workdir)
             self._edit_namelist("landmod_namelist","ALBLAND",alb)
             self._edit_namelist("landmod_namelist","DGROUNDALB","%s,%s"%(alb,alb))
+            # with startemp or starspec, radmod recomputes the ground albedo from a reflectance
+            # spectrum and overwrites the entries above; GROUNDALBFIX keeps this value
+            self._edit_namelist("radmod_namelist","GROUNDALBFIX",alb)
         self.soilalbedo=soilalbedo
         
         if type(oceanalbedo)!=type(None):
@@ -3631,9 +3634,13 @@ References
                     os.system("rm %s/*0174.sra"%self.workdir)
                     self._edit_namelist("landmod_namelist","ALBLAND",alb)
                     self._edit_namelist("landmod_namelist","DGROUNDALB","%s,%s"%(alb,alb))
+                    # with startemp or starspec, radmod recomputes the ground albedo from a reflectance
+                    # spectrum and overwrites the entries above; GROUNDALBFIX keeps this value
+                    self._edit_namelist("radmod_namelist","GROUNDALBFIX",alb)
                 else:
                     self._rm_namelist_param("landmod_namelist","ALBLAND")
                     self._rm_namelist_param("landmod_namelist","DGROUNDALB")
+                    self._rm_namelist_param("radmod_namelist","GROUNDALBFIX")
             
             if key=="oceanalbedo":
                 self.oceanalbedo=value
