@@ -589,15 +589,9 @@
         if (nsimplealbedo>0.5) doceanalb(:) = z1*a1 + z2*a2
         
         
-        call put_restart_array("zsolars",zsolars,2,2,1)
-        call put_restart_array('dsnowalb',dsnowalb,2,2,1)
-        call put_restart_array('dsnowalbmn',dsnowalbmn,2,2,1)
-        call put_restart_array('dsnowalbmx',dsnowalbmx,2,2,1)
-        call put_restart_array('dicealbmn',dicealbmn,2,2,1)
-        call put_restart_array('dicealbmx',dicealbmx,2,2,1)
-        call put_restart_array('dglacalbmn',dglacalbmn,2,2,1)
-        call put_restart_array('dgroundalb',dgroundalb,2,2,1)
-        call put_restart_array('doceanalb',doceanalb,2,2,1)
+!       These values are recomputed from the star at every start and never read back
+!       (the reader below is disabled). The restart unit is not open yet at this point,
+!       so writing them here only produced a stray fort.34.
                                
         
       endif
@@ -1513,7 +1507,9 @@
 !     no PUMA variables are used
 !
       if (mypid==NROOT) call put_restart_real('fixedlon',fixedlon)
-      call mpputgp('zsolars',zsolars,2,1)
+!     zsolars is not written to the restart: it is recomputed at every start, and
+!     mpputgp gathers NHOR points per process from this 2-element array, an
+!     out-of-bounds read that put uninitialized memory into the restart under MPI.
       
 
       if(mypid == NROOT .and. ntime == 1) then

@@ -76,8 +76,13 @@ global precipitation 528.3/528.6/527.8/529.8 mm/yr. RMS difference of the annual
   ocean diffusion and T42 were checked only at short horizons (state equivalence), not for climate.
 - **Four members.** Enough to catch a systematic shift larger than the internal spread
   (~0.1 K global T_s, ~2 mm/yr precipitation), not a smaller one.
-- **Pre-existing, not from this work:** on the 2-core path the restart record `zsolars` holds
-  uninitialized memory (1.74e266), identical in the old and new code.
+- **Found and fixed:** on the 2-core path the restart record `zsolars` held uninitialized memory
+  (1.74e266), identical in the old and new code. `radstop` wrote the 2-element array with `mpputgp`,
+  which gathers `NHOR` points per process: an out-of-bounds read. The record was never read back,
+  so it is no longer written; nor is the startup block of nine `put_restart_array` calls in `radini`,
+  which ran before the restart unit was open and only produced a stray `fort.34`. After the fix,
+  30-day states at 1 and 2 cores are bit-identical to the unfixed build in every other field, and
+  old and new restarts load in either direction.
 
 ## Rerun
 
@@ -85,7 +90,7 @@ global precipitation 528.3/528.6/527.8/529.8 mm/yr. RMS difference of the annual
 cd ExoPlaSim && bash audit/equivalence/setup_trees.sh eqtrees
 python3 audit/equivalence/run_one.py eqtrees/A A_s48 48      # likewise D, C, B; runs land in eqtrees/runs/
 python3 audit/equivalence/compare_rest.py eqtrees/runs/A_s48/MOST_REST.00000 eqtrees/runs/C_s48/MOST_REST.00000
-python3 audit/equivalence/run_one.py eqtrees/A A_y4 4y       # likewise D, C, B
+python3 audit/equivalence/run_one.py eqtrees/A A_y4 4y       # likewise D, C, B; restart=FILE branches from a restart
 python3 audit/equivalence/climate_compare.py eqtrees/runs 3 y4
 ```
 

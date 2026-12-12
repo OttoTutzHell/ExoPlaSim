@@ -1,4 +1,4 @@
-"""Equivalence-test runner. Usage: run_one.py TREE NAME STEPS_OR_Ny [ncpus=N] [res=T42] [configure_key=value ...]
+"""Equivalence-test runner. Usage: run_one.py TREE NAME STEPS_OR_Ny [ncpus=N] [res=T42] [restart=FILE] [configure_key=value ...]
 STEPS_OR_Ny: an integer number of timesteps (e.g. 48 = 1 day at 30 min), or e.g. 2y for whole years.
 Imports exoplasim from TREE (a git worktree) so each tree builds its own executable.
 Config: THAI Hab 1 (as audit/scripts/thai_hab1.py) but precision=8, the precision the Ki-Engir runs use."""
@@ -9,6 +9,7 @@ for a in sys.argv[4:]:
     k, v = a.split("=", 1)
     if k == "ncpus": ncpu = int(v)
     elif k == "res": res = v
+    elif k == "restart": extra["restartfile"] = os.path.abspath(v)
     else: extra[k] = float(v)          # passed to Model.configure(), e.g. oceandiffusion=2.5e4
 sys.path.insert(0, tree)
 import exoplasim as exo
