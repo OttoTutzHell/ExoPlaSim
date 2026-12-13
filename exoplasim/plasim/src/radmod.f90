@@ -78,8 +78,6 @@
       
       integer :: nstartemp = 0    ! Switch for using the star's bb temp to determine sw (0/1)
       integer :: nsimplealbedo = 1  ! Compute broadband albedo and use it for both bands
-      real    :: groundalbfix = -1.0  ! > 0: use this land albedo in both bands instead of the
-                                    ! star-weighted ground spectrum (soilalbedo with a star)
       integer :: nswrnir = 0      ! Switch for stellar-spectrum-dependent near-IR water vapour
                                   ! absorption (0 = Lacis & Hansen 1974 solar fit for all stars,
                                   ! 1 = re-weight the absorption by the stellar flux in three
@@ -567,10 +565,6 @@
         write(nud,*) "Overall ground albedo:",z1*dgroundalb(1)+z2*dgroundalb(2)
         
         if (nsimplealbedo>0.5) dgroundalb(:) = z1*a1 + z2*a2
-        if (groundalbfix > 0.0) then
-           dgroundalb(:) = groundalbfix
-           write(nud,*) "Ground albedo fixed by GROUNDALBFIX:",groundalbfix
-        endif
         
         a1 = 0.0
         a2 = 0.0
@@ -805,8 +799,7 @@
      &               ,a0o3,a1o3,aco3,bo3,co3,toffo3,o3scale,newrsc,necham,necham6   &
      &               ,nsol,nclouds,nswrcl,nrscat,rcl1,rcl2,acl2,clgray,tpofmt   &
      &               ,acllwr,tswr1,tswr2,tswr3,th2oc,dawn,starbbtemp,nstartemp  &
-     &               ,nsimplealbedo,nstarfile,starfile,starfilehr,minwavel,nswrnir  &
-     &               ,groundalbfix
+     &               ,nsimplealbedo,nstarfile,starfile,starfilehr,minwavel,nswrnir
      namelist/aero_nl/l_source,l_bulk,apart,rhop,fcoeff,l_aerorad,aerofile
 !
 !     namelist parameter:
@@ -989,7 +982,6 @@
       call mpbci(nstartemp)
       call mpbci(nswrnir)
       call mpbci(nsimplealbedo)
-      call mpbcr(groundalbfix)
       call mpbci(nstarfile)
       call mpbcr(minwavel)
       
