@@ -1,0 +1,20 @@
+# Build products ExoPlaSim writes into its own package directory on first use / recompile
+__pycache__/
+exoplasim/.build.lock
+exoplasim/F90_INTEGER
+exoplasim/F90_REAL
+exoplasim/cc_check.x
+exoplasim/f90check.x
+exoplasim/firstrun
+exoplasim/most_compiler
+exoplasim/most_compiler_mpi
+exoplasim/most_debug_options
+exoplasim/most_info.txt
+exoplasim/most_precision_options
+exoplasim/most_precision_optionsx
+exoplasim/plasim/bin/
+exoplasim/plasim/bld/
+exoplasim/plasim/run/most_plasim_t*.x
+exoplasim/pyfft*.so
+# local worktrees made by audit/equivalence/setup_trees.sh
+eqtrees/

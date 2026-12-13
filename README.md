@@ -27,6 +27,14 @@ Copyright 2020, Distributed under the General Public License
 This API was written with Python 3 in mind, but should work with Python
 2 and outdated versions of NumPy.
 
+Fork notes (December 2026)
+--------------------------
+
+This fork adds an equivalence test of its performance work (`audit/equivalence/`), regression tests
+(`python -m pytest -q tests`) and four fixes, one of which changes behaviour on restarts (the land
+albedo now follows the new run's settings). What changed, why, how to verify and how to re-run the
+Ki-Engir experiments: `audit/CHANGES_DEC2026.md`.
+
 Requirements
 ------------
 
