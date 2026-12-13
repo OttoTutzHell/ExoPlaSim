@@ -280,6 +280,11 @@ instantiating a Model or running exoplasim.sysconfigure().""")
             config[setting[0]] = setting[1]
     return config
 
+class ExoPlaSimCrash(RuntimeError):
+    """Raised by Model._crash() once the run directory has been moved to <name>_crashed."""
+    pass
+
+
 class Model(object):
     """Create an ExoPlaSim model in a particular directory.
             
@@ -600,6 +605,8 @@ class Model(object):
         else:
             try:
                 self.runscript(self,**kwargs) #runscript MUST accept a Model object as the first arg
+            except ExoPlaSimCrash:
+                raise                     # _crash() already moved the files; do not crash twice
             except Exception as e:
                 print(e)
                 self._crash()
@@ -835,6 +842,8 @@ class Model(object):
                     os.system("echo 'limit to %d years total; %d years this run'>>%s/limits.log"%(runlimit,crunlimit,self.workdir))
                     minyears = min(ogminyears,runlimit)
                 
+            except ExoPlaSimCrash:
+                raise                     # _crash() already moved the files; do not crash twice
             except Exception as e:
                 if runerror:
                     if (self.crashtolerant and self.currentyear>=10):
@@ -1128,6 +1137,8 @@ class Model(object):
                         self._crash()
                     
                 self.currentyear += 1
+            except ExoPlaSimCrash:
+                raise                     # _crash() already moved the files; do not crash twice
             except Exception as e:
                 if self.crashtolerant and self.currentyear>=10:
                     print(self.currentyear,e)
@@ -2000,7 +2011,7 @@ class Model(object):
         if self.secondarydir:
             os.system("mv %s/* %s_crashed/"%(self.secondarydir,self.crashdir))
         os.system("mv %s/* %s_crashed/"%(self.workdir,self.crashdir))
-        raise RuntimeError("ExoPlaSim has crashed or begun producing garbage. All working files have been moved to %s_crashed/"%(os.getcwd()+"/"+self.modelname))
+        raise ExoPlaSimCrash("ExoPlaSim has crashed or begun producing garbage. All working files have been moved to %s_crashed/"%(os.getcwd()+"/"+self.modelname))
         
     def emergencyabort(self):
         """A problem has been encountered by an external script, and the model needs to crash gracefully"""

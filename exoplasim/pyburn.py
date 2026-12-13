@@ -3757,6 +3757,11 @@ def postprocess(rawfile,outfile,logfile=None,namelist=None,variables=None,mode='
     
     if type(times)==int: #A number of time outputs was specified
         times = max(times,1)
+        if ntimes<2 and times>ntimes:
+            # One record (a run shorter than two output intervals) cannot be averaged or
+            # interpolated into more bins: the bins came out 0/0, all NaN. Keep it as it is.
+            _log(logfile,"\nOnly %d timestamp(s): writing them without time averaging."%ntimes)
+            times = ntimes
         if ntimes==times: #The number of outputs exactly equals the number provided
             timeaverage = False #This way stdev still gets computed, but over the whole file.
         
