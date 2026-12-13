@@ -463,6 +463,17 @@
        call mpgetgp('dalbcl1' ,dalbcl1 ,NHOR,    14)
        call mpgetgp('dalbcl2' ,dalbcl2 ,NHOR,    14)
 
+!      The background land albedo is configuration, not state: rebuild it exactly as a cold
+!      start does (namelist, the star-weighted ground albedo radini computed for this run,
+!      then any surface file), so a restart follows this run's soilalbedo and star rather
+!      than the settings of the run that wrote the restart.
+       dalbcl(:,:)  = albland
+       dalbcl1(:,:) = dgroundalb(1)
+       dalbcl2(:,:) = dgroundalb(2)
+       call mpsurfgp('dalbcl' ,dalbcl ,NHOR,14)
+       call mpsurfgp('dalbcl1',dalbcl1,NHOR,14)
+       call mpsurfgp('dalbcl2',dalbcl2,NHOR,14)
+
        n_sea_points = ncountsea(dls)
        
 #if limitwater == 1
